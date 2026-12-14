@@ -219,25 +219,29 @@ async function handleMessages(sock, messageUpdate, printLog) {
             }
         }
 
-        let userMessage = (
+        const incomingText = (
             message.message?.conversation?.trim() ||
             message.message?.extendedTextMessage?.text?.trim() ||
             message.message?.imageMessage?.caption?.trim() ||
             message.message?.videoMessage?.caption?.trim() ||
             message.message?.buttonsResponseMessage?.selectedButtonId?.trim() ||
             ''
-        ).toLowerCase().replace(/\.\s+/g, '.').trim();
+        ).replace(/\.\s+/g, '.').trim();
 
         // Preserve raw message for commands like .tag that need original casing
-        const rawText = message.message?.conversation?.trim() ||
-            message.message?.extendedTextMessage?.text?.trim() ||
-            message.message?.imageMessage?.caption?.trim() ||
-            message.message?.videoMessage?.caption?.trim() ||
-            '';
+        const rawText = incomingText;
 
         // Support Arabic command names while keeping English names compatible.
         // Arabic aliases are normalized here to the existing internal handlers.
-        userMessage = normalizeArabicCommand(userMessage);
+        const normalizedText = normalizeArabicCommand(incomingText);
+        const userMessage = normalizedText.toLowerCase();
+
+        // A few command handlers parse their own input from the message object.
+        // Give them the normalized command while preserving the original in rawText.
+        if (message.message?.conversation) message.message.conversation = normalizedText;
+        if (message.message?.extendedTextMessage?.text) message.message.extendedTextMessage.text = normalizedText;
+        if (message.message?.imageMessage?.caption) message.message.imageMessage.caption = normalizedText;
+        if (message.message?.videoMessage?.caption) message.message.videoMessage.caption = normalizedText;
 
         // Only log command usage
         if (userMessage.startsWith('.')) {
@@ -536,13 +540,13 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 break;
             case userMessage.startsWith('.hidetag'):
                 {
-                    const messageText = rawText.slice(8).trim();
+                    const messageText = normalizedText.slice('.hidetag'.length).trim();
                     const replyMessage = message.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
                     await hideTagCommand(sock, chatId, senderId, messageText, replyMessage, message);
                 }
                 break;
             case userMessage.startsWith('.tag'):
-                const messageText = rawText.slice(4).trim();  // use rawText here, not userMessage
+                const messageText = normalizedText.slice('.tag'.length).trim();
                 const replyMessage = message.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
                 await tagCommand(sock, chatId, senderId, messageText, replyMessage, message);
                 break;
@@ -785,8 +789,8 @@ async function handleMessages(sock, messageUpdate, printLog) {
             case userMessage.startsWith('.take') || userMessage.startsWith('.steal'):
                 {
                     const isSteal = userMessage.startsWith('.steal');
-                    const sliceLen = isSteal ? 6 : 5; // '.steal' vs '.take'
-                    const takeArgs = rawText.slice(sliceLen).trim().split(' ');
+                    const commandLength = isSteal ? '.steal'.length : '.take'.length;
+                    const takeArgs = normalizedText.slice(commandLength).trim().split(' ');
                     await takeCommand(sock, chatId, message, takeArgs);
                 }
                 break;
@@ -929,13 +933,13 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 break;
             case userMessage.startsWith('.setgdesc'):
                 {
-                    const text = rawText.slice(9).trim();
+                    const text = normalizedText.slice('.setgdesc'.length).trim();
                     await setGroupDescription(sock, chatId, senderId, text, message);
                 }
                 break;
             case userMessage.startsWith('.setgname'):
                 {
-                    const text = rawText.slice(9).trim();
+                    const text = normalizedText.slice('.setgname'.length).trim();
                     await setGroupName(sock, chatId, senderId, text, message);
                 }
                 break;
