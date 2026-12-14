@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 const settings = {
-  packname: 'Knight Bot',
+  packname: 'نايت بوت',
   author: '‎',
   botName: "نايت بوت",
   botOwner: 'البروفيسور', // اسم المالك
@@ -10,7 +10,7 @@ const settings = {
   commandMode: "public",
   maxStoreMessages: 20, 
   storeWriteInterval: 10000,
-  description: "This is a bot for managing group commands and automating tasks.",
+  description: "بوت واتساب عربي لإدارة المجموعات وتشغيل الأوامر.",
   version: "3.0.8",
   updateZipUrl: "https://github.com/mruniquehacker/Knightbot-MD/archive/refs/heads/main.zip",
   // Media / Knight API (song, video, cards, etc.)

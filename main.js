@@ -26,6 +26,7 @@ setInterval(() => {
 }, 3 * 60 * 60 * 1000);
 
 const settings = require('./settings');
+const { installArabicInterface } = require('./lib/arabic');
 const { normalizeArabicCommand } = require('./lib/arabic');
 require('./config.js');
 const { isBanned } = require('./lib/isBanned');
@@ -150,6 +151,7 @@ const { anticallCommand, readState: readAnticallState } = require('./commands/an
 const { pmblockerCommand, readState: readPmBlockerState } = require('./commands/pmblocker');
 const settingsCommand = require('./commands/settings');
 const soraCommand = require('./commands/sora');
+const pairCommand = require('./commands/pair');
 
 // Global settings
 global.packname = settings.packname;
@@ -172,6 +174,7 @@ const channelInfo = {
 
 async function handleMessages(sock, messageUpdate, printLog) {
     try {
+        installArabicInterface(sock)
         const { messages, type } = messageUpdate;
         const message = messages[0];
         if (!message?.message) return;
@@ -204,7 +207,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
 
             if (buttonId === 'channel') {
                 await sock.sendMessage(chatId, {
-                    text: '📢 *Join our Channel:*\nhttps://whatsapp.com/channel/0029Va90zAnIHphOuO8Msp3A'
+                    text: '📢 *انضم إلى قناتنا:*\nhttps://whatsapp.com/channel/0029Va90zAnIHphOuO8Msp3A'
                 }, { quoted: message });
                 return;
             } else if (buttonId === 'owner') {
@@ -213,7 +216,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 return;
             } else if (buttonId === 'support') {
                 await sock.sendMessage(chatId, {
-                    text: `🔗 *Support*\n\nhttps://chat.whatsapp.com/GA4WrOFythU6g3BFVubYM7?mode=wwt`
+                    text: `🔗 *الدعم*\n\nhttps://chat.whatsapp.com/GA4WrOFythU6g3BFVubYM7?mode=wwt`
                 }, { quoted: message });
                 return;
             }
@@ -483,17 +486,17 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 const action = userMessage.split(' ')[1]?.toLowerCase();
                 // If no argument provided, show current status
                 if (!action) {
-                    const currentMode = data.isPublic ? 'public' : 'private';
+                    const currentMode = data.isPublic ? 'عام' : 'خاص';
                     await sock.sendMessage(chatId, {
-                        text: `Current bot mode: *${currentMode}*\n\nUsage: .mode public/private\n\nExample:\n.mode public - Allow everyone to use bot\n.mode private - Restrict to owner only`,
+                        text: `الوضع الحالي للبوت: *${currentMode}*\n\nالاستخدام: .وضع_البوت عام/خاص\n\nمثال:\n.وضع_البوت عام - السماح للجميع باستخدام البوت\n.وضع_البوت خاص - حصر الاستخدام بالمالك`,
                         ...channelInfo
                     }, { quoted: message });
                     return;
                 }
 
-                if (action !== 'public' && action !== 'private') {
+                if (action !== 'عام' && action !== 'خاص' && action !== 'public' && action !== 'private') {
                     await sock.sendMessage(chatId, {
-                        text: 'Usage: .mode public/private\n\nExample:\n.mode public - Allow everyone to use bot\n.mode private - Restrict to owner only',
+                        text: 'الاستخدام: .وضع_البوت عام/خاص\n\nمثال:\n.وضع_البوت عام - السماح للجميع باستخدام البوت\n.وضع_البوت خاص - حصر الاستخدام بالمالك',
                         ...channelInfo
                     }, { quoted: message });
                     return;
@@ -501,12 +504,13 @@ async function handleMessages(sock, messageUpdate, printLog) {
 
                 try {
                     // Update access mode
-                    data.isPublic = action === 'public';
+                    data.isPublic = action === 'عام' || action === 'public';
 
                     // Save updated data
                     fs.writeFileSync('./data/messageCount.json', JSON.stringify(data, null, 2));
 
-                    await sock.sendMessage(chatId, { text: `Bot is now in *${action}* mode`, ...channelInfo });
+                    const arabicMode = data.isPublic ? 'عام' : 'خاص';
+                    await sock.sendMessage(chatId, { text: `البوت الآن في الوضع *${arabicMode}*`, ...channelInfo });
                 } catch (error) {
                     console.error('Error updating access mode:', error);
                     await sock.sendMessage(chatId, { text: 'Failed to update bot access mode', ...channelInfo });
@@ -531,6 +535,12 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 break;
             case userMessage === '.owner':
                 await ownerCommand(sock, chatId);
+                break;
+            case userMessage.startsWith('.pair'):
+                {
+                    const pairNumber = normalizedText.slice('.pair'.length).trim();
+                    await pairCommand(sock, chatId, message, pairNumber);
+                }
                 break;
             case userMessage === '.tagall':
                 await tagAllCommand(sock, chatId, senderId, message);

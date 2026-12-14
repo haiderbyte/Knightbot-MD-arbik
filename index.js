@@ -48,6 +48,7 @@ const { join } = require('path')
 
 // Import lightweight store
 const store = require('./lib/lightweight_store')
+const { installArabicInterface } = require('./lib/arabic')
 
 // Initialize store
 store.readFromFile()
@@ -119,6 +120,8 @@ async function startXeonBotInc() {
             connectTimeoutMs: 60000,
             keepAliveIntervalMs: 10000,
         })
+
+        installArabicInterface(XeonBotInc)
 
         // Save credentials when they update
         XeonBotInc.ev.on('creds.update', saveCreds)

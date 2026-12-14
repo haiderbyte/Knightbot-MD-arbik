@@ -5,7 +5,7 @@ async function pairCommand(sock, chatId, message, q) {
     try {
         if (!q) {
             return await sock.sendMessage(chatId, {
-                text: "Please provide valid WhatsApp number\nExample: .pair 91702395XXXX",
+                text: "يرجى إدخال رقم واتساب صحيح\nمثال: .اقتران 91702395XXXX",
                 contextInfo: {
                     forwardingScore: 1,
                     isForwarded: true,
@@ -24,7 +24,7 @@ async function pairCommand(sock, chatId, message, q) {
 
         if (numbers.length === 0) {
             return await sock.sendMessage(chatId, {
-                text: "Invalid number❌️ Please use the correct format!",
+                text: "الرقم غير صالح❌️ يرجى استخدام الصيغة الصحيحة!",
                 contextInfo: {
                     forwardingScore: 1,
                     isForwarded: true,
@@ -43,7 +43,7 @@ async function pairCommand(sock, chatId, message, q) {
 
             if (!result[0]?.exists) {
                 return await sock.sendMessage(chatId, {
-                    text: `That number is not registered on WhatsApp❗️`,
+                    text: `هذا الرقم غير مسجل في واتساب❗️`,
                     contextInfo: {
                         forwardingScore: 1,
                         isForwarded: true,
@@ -57,7 +57,7 @@ async function pairCommand(sock, chatId, message, q) {
             }
 
             await sock.sendMessage(chatId, {
-                text: "Wait a moment for the code",
+                text: "انتظر لحظة للحصول على رمز الاقتران",
                 contextInfo: {
                     forwardingScore: 1,
                     isForwarded: true,
@@ -80,7 +80,7 @@ async function pairCommand(sock, chatId, message, q) {
                     
                     await sleep(5000);
                     await sock.sendMessage(chatId, {
-                        text: `Your pairing code: ${code}`,
+                        text: `رمز الاقتران الخاص بك: ${code}`,
                         contextInfo: {
                             forwardingScore: 1,
                             isForwarded: true,
@@ -97,8 +97,8 @@ async function pairCommand(sock, chatId, message, q) {
             } catch (apiError) {
                 console.error('API Error:', apiError);
                 const errorMessage = apiError.message === 'Service Unavailable' 
-                    ? "Service is currently unavailable. Please try again later."
-                    : "Failed to generate pairing code. Please try again later.";
+                    ? "الخدمة غير متاحة حاليًا. يرجى المحاولة لاحقًا."
+                    : "تعذر إنشاء رمز الاقتران. يرجى المحاولة لاحقًا.";
                 
                 await sock.sendMessage(chatId, {
                     text: errorMessage,
@@ -117,7 +117,7 @@ async function pairCommand(sock, chatId, message, q) {
     } catch (error) {
         console.error(error);
         await sock.sendMessage(chatId, {
-            text: "An error occurred. Please try again later.",
+            text: "حدث خطأ. يرجى المحاولة لاحقًا.",
             contextInfo: {
                 forwardingScore: 1,
                 isForwarded: true,

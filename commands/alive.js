@@ -1,16 +1,16 @@
 const settings = require("../settings");
 async function aliveCommand(sock, chatId, message) {
     try {
-        const message1 = `*🤖 Knight Bot is Active!*\n\n` +
-                       `*Version:* ${settings.version}\n` +
-                       `*Status:* Online\n` +
-                       `*Mode:* Public\n\n` +
-                       `*🌟 Features:*\n` +
-                       `• Group Management\n` +
-                       `• Antilink Protection\n` +
-                       `• Fun Commands\n` +
-                       `• And more!\n\n` +
-                       `Type *.menu* for full command list`;
+        const message1 = `*🤖 نايت بوت يعمل!* \n\n` +
+                       `*الإصدار:* ${settings.version}\n` +
+                       `*الحالة:* متصل\n` +
+                       `*الوضع:* عام\n\n` +
+                       `*🌟 المزايا:* \n` +
+                       `• إدارة المجموعات\n` +
+                       `• حماية الروابط\n` +
+                       `• أوامر الترفيه\n` +
+                       `• والمزيد!\n\n` +
+                       `اكتب *.مساعدة* لعرض جميع الأوامر`;
 
         await sock.sendMessage(chatId, {
             text: message1,
